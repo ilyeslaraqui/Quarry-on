@@ -53,7 +53,7 @@ Open the **Friends** tab and tap **Invite friends**. This sends a link that adds
 ## How the game works
 
 - **Daily dig:** the 7 prompts are the same for everyone and change at midnight London time. You get one attempt per day. If you leave mid-dig, that prompt counts as no answer. If you close the app, the clock keeps running.
-- **Answers** are checked against the list for each prompt in `js/prompts.js`. Small typos, plurals, accents and common short forms are accepted (e.g. "verstapen", "Kimi Raikkonen", "C#"). If an answer isn't on the list, you can try another one before time runs out.
+- **Answers** are checked against the list for each prompt in `js/prompts.js`. Small typos (including swapped letters), plurals, accents and common short forms are accepted (e.g. "verstapen", "eagel", "prepus", "Kimi Raikkonen", "C#"). A more specific answer is worth more than the generic one: "snowy owl" is a better stone than "owl". If you type a specific version that isn't listed ("burrowing owl" before the build has run), you're offered the generic answer it contains rather than a rejection. If an answer isn't on the list, you can try another one before time runs out.
 - **Stones:** every accepted answer is one fixed stone, based on how familiar it is. How many people typed it today doesn't matter, so scores are fair even when only a few friends play:
 
 | Stone | Points | What it means |
@@ -63,12 +63,12 @@ Open the **Friends** tab and tap **Invite friends**. This sends a link that adds
 | Sapphire | 30 | A solid answer that sits with the crowd (next ~55%) |
 | Emerald | 60 | Uncommon, but still recognisable (next ~27%) |
 | Ruby | 85 | A true deep cut (the obscure last ~8%, plus most Wikidata-only answers) |
-| Diamond | 100 | The prompt's one hidden gem (hand-picked) |
+| Diamond | 100 | Hidden gems: a hand-picked one, plus the rarest ~2% of real answers on lists of 300+ |
 
   Each point is worth 10 m, so a perfect dig reaches 7,000 m. The tier split lives in `TIER_SPLIT` in `js/engine.js`, and the gems and traps are in `FATHOM_SPECIALS` at the bottom of `js/prompts.js`.
-- **Answer table:** after a dig, each prompt can open a table showing every stone and its answers. The deep stones stay hidden behind Reveal, and the Diamond is shown as letter tiles.
+- **Answer table:** after a dig, each prompt opens a full-screen table of every stone and its answers, with a search box (lists can run to thousands, shown 250 at a time). The deep stones stay hidden behind Reveal, and Diamonds are shown as letter tiles.
 - **"Did you mean…?":** surnames, typos and short forms ask you to confirm the full answer before it's locked in.
-- **Where you sit:** a bell curve compares your depth with other miners. Until 30 real players have finished the day's dig, it uses 10,000 simulated miners of mixed skill who, like real players, hunt for rare answers (an average dig is about 2,000 m and the top 10% start around 2,800 m). After that it uses the real players. Underneath is your rank among today's players. To avoid spoilers, friends' answers stay locked until you've finished.
+- **Where you sit:** a bell curve compares your depth with other miners. Until 30 real players have finished the day's dig, it uses 10,000 simulated miners of mixed skill who, like real players, hunt for rare answers (an average dig is about 2,500 m, about 30% pass 2,900 m and about 1% pass 4,500 m, in line with where people usually land on Krillion). After that it uses the real players. Underneath is your rank among today's players. To avoid spoilers, friends' answers stay locked until you've finished.
 - **Transitions:** a mine lift drops down the shaft between prompts, and each answer cracks open a rock to reveal its stone. Reduce motion in Settings turns this off.
 - **Unlimited:** 7 random prompts, scored against all past daily answers. It doesn't count towards your stats.
 - **Stats:** digs played, current and best streak, deepest and average depth, a breakdown of the stones you found, and a 90-day log.
@@ -76,23 +76,27 @@ Open the **Friends** tab and tap **Invite friends**. This sends a link that adds
 
 ---
 
-## Worldwide answers (Wikidata + dictionaries)
+## Worldwide answers (Wikidata, GBIF + dictionaries)
 
-On top of the 70 hand-written prompts, the builder **generates around 430 more** from Wikidata and the dictionaries, so the game has up to 500 prompts. That's over two months of daily digs before any prompt comes back, plus a big pool for practice. They come in families:
+**The `answers/` folder in this zip is already built** (December 2026), so you don't need to run anything: just deploy it with the rest of the app. Every prompt has its full worldwide list: about 6,000 mammals, 11,000 birds, 28,000 footballers, 18,000 painters and so on, with names in 24 languages. The folder is about 90 MB; phones only download the 7 lists for the day they play, and Vercel compresses them. Rebuild only if you change prompts (see below).
+
+On top of the 70 hand-written prompts, the builder **generates around 430 more** from Wikidata, GBIF and the dictionaries, so the game has up to 500 prompts. That's over two months of daily digs before any prompt comes back, plus a big pool for practice. They come in families:
 
 - **Places by country:** "Name a city in Morocco", rivers, mountains, islands, castles, universities, football clubs
 - **People by country:** "Name a Moroccan footballer", writers, painters, singers, actors
 - **Food:** "Name a dish from Japanese cuisine", plus sauces, soups, cakes, spices
 - **Works:** "Name a song by Queen", "Name a film directed by Nolan", "Name a book or story by Victor Hugo", paintings, pieces, car models
 - **Teams and worlds:** "Name a footballer who has played for Real Madrid", "Name a character from The Simpsons"
+- **Wildlife by region (GBIF):** "Name a mammal found in Western Europe", "Name a bird found in Morocco", reptiles, amphibians, butterflies and moths, fungi and orchids, for 18 regions. These use wild sightings only (research-grade iNaturalist records on GBIF, the global biodiversity database), so zoo animals and pets don't count
+- **Animal and plant groups:** owls, birds of prey, parrots, penguins, rodents, bats, deer, beetles, butterflies, spiders, frogs, turtles, cacti, orchids, oaks, mushrooms and more, every species in the group
 - **Single categories:** volcanoes, constellations, Nobel winners, video games, airlines, dinosaurs, battles, UNESCO sites and more
 - **Words:** "Name a word that rhymes with 'moon'", "Name a word ending in '-phobia'", palindromes
 
-The families are defined in `tools/families.mjs`. Add a country or an artist to a list there and the next build makes the prompt. A generated prompt is left out if any of its Wikidata ids doesn't match the expected name, or if it ends up with fewer than 20 answers. If more than 500 prompts in total come through, the generated ones with the fewest answers are left out. Generated prompts get their stones by familiarity rank, in Krillion-like proportions: 2–10 Copper, up to 60 Sapphire, up to 200 Emerald and the rest Ruby. Each also gets one Diamond, a well-known pick from the uncommon answers.
+The families are defined in `tools/families.mjs`. Add a country or an artist to a list there and the next build makes the prompt. A generated prompt is left out if any of its Wikidata ids doesn't match the expected name, or if it ends up with fewer than 20 answers. If more than 500 prompts in total come through, the generated ones with the fewest answers are left out. Generated prompts get their stones by familiarity rank, in Krillion-like proportions: 2–10 Copper, up to 60 Sapphire, up to 200 Emerald and the rest Ruby. Each also gets one Diamond, a well-known pick from the uncommon answers, and on lists of 300+ answers the rarest ~2% become Diamonds too.
 
-The hand-written lists in `js/prompts.js` cover the common answers. The builder adds everything else the world knows: every bridge, mountain, footballer, cheese or Pokémon on Wikidata, plus dictionary words for the word prompts. It also adds names in French, Spanish, German, Italian, Portuguese and Dutch ("Maroc", "pont Mohammed-VI", "Wien"). Any of those is accepted, and "Did you mean…?" shows a short description, such as "cable-stayed bridge in Morocco".
+The hand-written lists in `js/prompts.js` cover the common answers. The builder adds everything else the world knows: every bridge, mountain, footballer, cheese or Pokémon on Wikidata, plus dictionary words for the word prompts. It also adds names in 24 Latin-script languages, from French, Spanish and German to Turkish, Indonesian, Swahili, Polish and Vietnamese ("Maroc", "pont Mohammed-VI", "Wien", "Harfang des neiges"), so friends from different countries can answer in their own language. Any of those is accepted, and "Did you mean…?" shows a short description, such as "cable-stayed bridge in Morocco".
 
-**Run it** (Node 18 or newer, nothing to install). From the project folder on your laptop:
+**Run it yourself** (Node 18 or newer, nothing to install). From the project folder on your laptop:
 
 ```
 node tools/build-answers.mjs
@@ -110,7 +114,8 @@ Then commit the `answers/` folder and Vercel redeploys. The generated prompts ap
 
 - **How new answers get a stone:** the builder counts how many Wikipedia language editions cover each answer, which is a good worldwide measure of familiarity. It calibrates that count against your hand-written answers. A new answer as well known as a typical Sapphire becomes a Sapphire, one as well known as a typical Emerald becomes an Emerald, and everything rarer becomes a Ruby. Your hand-written Copper answers, Diamonds and Opal traps always stay as you set them.
 - **Words:** "rhymes with cat" uses the CMU pronouncing dictionary. "Ends in -ology" and "q without u" use an English word list. Word frequency sets the stones.
-- **Safety:** each prompt in `tools/sources.mjs` lists the Wikidata ids it relies on, with the word their name must contain. If one doesn't match, that prompt is skipped and keeps its hand-written list, rather than filling up with the wrong things. Prompts with no source (body parts, things in a kitchen, …) also keep their hand-written list.
+- **Safety:** each prompt in `tools/sources.mjs` lists the Wikidata ids it relies on, with the word their name must contain. If one doesn't match, that prompt is skipped and keeps its hand-written list, rather than filling up with the wrong things. Prompts with no source (closed sets like F1 champions or Bond films, whose hand-written lists are already complete) keep their hand-written list. Body parts come from the Foundational Model of Anatomy ids on Wikidata, so every named organ, bone and muscle counts.
+- **If Node can't reach Wikidata** (some networks block it), run the downloads in a browser instead: `node tools/build-answers.mjs --manifest` writes `tools/manifest.json`. Open https://api.gbif.org/v1/ in Chrome, open the developer console, paste in `tools/fetch-core.js` then `tools/browser-build.js`, and run `QB.start(<paste the contents of manifest.json>)`. `QB.status()` shows progress. When it's finished, `QB.save()` downloads `quarry-on-answers.json.gz`. Then `node tools/build-answers.mjs --raw quarry-on-answers.json.gz` builds the answer files from it with no network.
 - **Options:** `--only p036,p040` rebuilds just those prompts. `--only 'city-*'` rebuilds a whole family. `--refresh` re-downloads instead of using the cache in `tools/.cache`.
 - **Rebuild any time:** past digs keep their scores, because each answer's stone is saved when it's played.
 
@@ -118,7 +123,7 @@ To change where a prompt's answers come from, or add a source for a new prompt, 
 
 ## French answers
 
-French speakers can type answers in French. The hand-written lists have French names in `js/prompts-fr.js`, for example "pivoine" gives Peony, "Dark Vador" gives Darth Vader and "Rogue" gives Snape. Every list built from Wikidata also includes French, Spanish, German, Italian, Portuguese and Dutch names. To add more French names, edit `js/prompts-fr.js`. Each entry is `English answer=french name|other spelling`. An entry whose English name isn't on the list yet is added as a new answer, such as "Fete de la Musique" for festivals.
+French speakers can type answers in French. The hand-written lists have French names in `js/prompts-fr.js`, for example "pivoine" gives Peony, "Dark Vador" gives Darth Vader and "Rogue" gives Snape. Every list built from Wikidata also includes names in 24 Latin-script languages, French included, and the common names of animals and plants. To add more French names, edit `js/prompts-fr.js`. Each entry is `English answer=french name|other spelling`. An entry whose English name isn't on the list yet is added as a new answer, such as "Fete de la Musique" for festivals.
 
 ## Adding or editing prompts
 
